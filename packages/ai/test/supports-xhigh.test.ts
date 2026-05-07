@@ -26,6 +26,26 @@ describe("getSupportedThinkingLevels", () => {
 		expect(getSupportedThinkingLevels(model!)).toContain("xhigh");
 	});
 
+	it.each(["gpt-5.2", "gpt-5.3-codex", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5.5"] as const)(
+		"maps OpenAI %s off to none",
+		(modelId) => {
+			const model = getModel("openai", modelId);
+			expect(model).toBeDefined();
+			expect(getSupportedThinkingLevels(model!)).toContain("off");
+			expect(model!.thinkingLevelMap?.off).toBe("none");
+		},
+	);
+
+	it.each([
+		["openai", "gpt-5.5"],
+		["openai-codex", "gpt-5.5"],
+	] as const)("maps %s %s minimal to low", (provider, modelId) => {
+		const model = getModel(provider, modelId);
+		expect(model).toBeDefined();
+		expect(getSupportedThinkingLevels(model!)).toContain("minimal");
+		expect(model!.thinkingLevelMap?.minimal).toBe("low");
+	});
+
 	it("includes only high/xhigh plus off for DeepSeek V4 Flash on the DeepSeek provider", () => {
 		const model = getModel("deepseek", "deepseek-v4-flash");
 		expect(model).toBeDefined();
